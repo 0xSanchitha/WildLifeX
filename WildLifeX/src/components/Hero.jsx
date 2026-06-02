@@ -60,7 +60,7 @@ export default function Hero() {
 
       {/* ── DARK OVERLAY ─────────────────────────────────────────────────────
           bg-black/45 = black at 45% opacity. Makes text readable.             */}
-      <div className="absolute inset-0 bg-black/45" />
+      <div className="absolute inset-0 bg-black/55" />
 
       {/* ── MAIN CONTENT ─────────────────────────────────────────────────────
           relative z-10 lifts this above the bg and overlay layers.
