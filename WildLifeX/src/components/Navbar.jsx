@@ -12,7 +12,8 @@ const NAV_LINKS = [
 ]
 
 const Navbar = () => {
-  const [scrolled, setScrolled] = useState(false)
+  const [scrolled, setScrolled]   = useState(false)
+  const [menuOpen, setMenuOpen]   = useState(false)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20)
@@ -20,10 +21,13 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // Close mobile menu when a link is clicked
+  const handleLinkClick = () => setMenuOpen(false)
+
   return (
-    <nav className="fixed top-4 left-10 right-10 z-50">
+    <nav className="fixed top-4 left-4 right-4 md:left-10 md:right-10 z-50">
       <div
-        className={`relative flex items-center justify-between px-8 py-3 rounded-full border border-white/10 backdrop-blur-md transition-all duration-300
+        className={`relative flex items-center justify-between px-5 md:px-8 py-3 rounded-full border border-white/10 backdrop-blur-md transition-all duration-300
           ${scrolled ? 'bg-neutral-900/65 shadow-lg' : 'bg-neutral-900/35'}`}
       >
 
@@ -35,27 +39,15 @@ const Navbar = () => {
           </span>
         </div>
 
-        {/* ── Centre: Nav links ── */}
-        <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-8">
+        {/* ── Centre: Nav links — hidden on mobile, visible on lg+ ── */}
+        <div className="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center gap-8">
           {NAV_LINKS.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.to === '/'}
-            >
+            <NavLink key={link.to} to={link.to} end={link.to === '/'}>
               {({ isActive }) => (
-                // "group" lets the child pill react to hover on this div
                 <div className="group flex flex-col items-center gap-[5px]">
-
-                  {/* Link text — always same white color */}
                   <span className="font-heading text-sm font-medium tracking-wide text-[#F7F8F0]">
                     {link.label}
                   </span>
-
-                  {/* Pill indicator:
-                      Active         → w-6 full width
-                      Inactive hover → w-[10px] small preview
-                      Inactive       → w-0 hidden */}
                   <span
                     className={`block h-[3px] rounded-full bg-[#7AAACE] transition-all duration-300
                       ${isActive
@@ -63,33 +55,87 @@ const Navbar = () => {
                         : 'w-0 opacity-0 group-hover:w-[10px] group-hover:opacity-100'
                       }`}
                   />
-
                 </div>
               )}
             </NavLink>
           ))}
         </div>
 
-        {/* ── Right: Sign In + Sign Up buttons ── */}
-        <div className="flex items-center shrink-0">
+        {/* ── Right: Buttons (desktop) + Hamburger (mobile) ── */}
+        <div className="flex items-center gap-2 shrink-0">
 
-          <Button
-            variant="primary"
-            size="sm"
-            style={{ position: 'relative', zIndex: 10, paddingRight: '1.75rem' }}
-          >
-            Sign In
-          </Button>
+          {/* Sign In + Sign Up — only on lg+ */}
+          <div className="hidden lg:flex items-center">
+            <Button
+              variant="primary"
+              size="sm"
+              style={{ position: 'relative', zIndex: 10, paddingRight: '1.75rem' }}
+            >
+              Sign In
+            </Button>
+            <button
+              className="inline-flex items-center justify-center -ml-7 pl-9 pr-5 py-[6px] rounded-full border-[1.5px] border-[#7AAACE] bg-white text-[#7AAACE] text-xs font-medium cursor-pointer transition-all duration-200 hover:bg-[#7AAACE] hover:text-white hover:scale-[1.04]"
+              style={{ fontFamily: "'Inter', sans-serif" }}
+            >
+              Sign Up
+            </button>
+          </div>
 
+          {/* Hamburger button — only on mobile/tablet */}
           <button
-            className="inline-flex items-center justify-center -ml-7 pl-9 pr-5 py-[6px] rounded-full border-[1.5px] border-[#7AAACE] bg-white text-[#7AAACE] text-xs font-medium cursor-pointer transition-all duration-200 hover:bg-[#7AAACE] hover:text-white hover:scale-[1.04]"
-            style={{ fontFamily: "'Inter', sans-serif" }}
+            onClick={() => setMenuOpen((o) => !o)}
+            className="lg:hidden flex flex-col justify-center items-center w-9 h-9 gap-[5px] cursor-pointer"
+            aria-label="Toggle menu"
           >
+            {/* Three lines that animate into an X when open */}
+            <span className={`block w-5 h-[2px] bg-[#F7F8F0] rounded-full transition-all duration-300
+              ${menuOpen ? 'rotate-45 translate-y-[7px]' : ''}`} />
+            <span className={`block w-5 h-[2px] bg-[#F7F8F0] rounded-full transition-all duration-300
+              ${menuOpen ? 'opacity-0' : ''}`} />
+            <span className={`block w-5 h-[2px] bg-[#F7F8F0] rounded-full transition-all duration-300
+              ${menuOpen ? '-rotate-45 -translate-y-[7px]' : ''}`} />
+          </button>
+
+        </div>
+      </div>
+
+      {/* ── Mobile dropdown menu ── */}
+      {/* Animates in/out with max-height trick */}
+      <div
+        className={`lg:hidden mt-2 mx-2 rounded-2xl border border-white/10 backdrop-blur-md bg-neutral-900/80 overflow-hidden transition-all duration-300
+          ${menuOpen ? 'max-h-[400px] opacity-100' : 'max-h-0 opacity-0'}`}
+      >
+        <div className="flex flex-col px-6 py-4 gap-1">
+
+          {/* Nav links */}
+          {NAV_LINKS.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              end={link.to === '/'}
+              onClick={handleLinkClick}
+            >
+              {({ isActive }) => (
+                <div className={`px-3 py-2 rounded-xl font-heading text-sm font-medium tracking-wide transition-colors duration-200
+                  ${isActive ? 'text-[#7AAACE] bg-white/10' : 'text-[#F7F8F0] hover:bg-white/5 hover:text-[#7AAACE]'}`}>
+                  {link.label}
+                </div>
+              )}
+            </NavLink>
+          ))}
+
+          {/* Divider */}
+          <div className="my-2 border-t border-white/10" />
+
+          {/* Auth buttons stacked */}
+          <button className="w-full py-2 rounded-xl font-heading text-sm font-medium text-[#F7F8F0] bg-[#355872] hover:bg-[#7AAACE] transition-colors duration-200 cursor-pointer">
+            Sign In
+          </button>
+          <button className="w-full py-2 rounded-xl font-heading text-sm font-medium text-[#7AAACE] border border-[#7AAACE] hover:bg-[#7AAACE] hover:text-white transition-colors duration-200 cursor-pointer mt-1">
             Sign Up
           </button>
 
         </div>
-
       </div>
     </nav>
   )
