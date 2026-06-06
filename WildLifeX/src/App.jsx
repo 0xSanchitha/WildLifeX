@@ -6,6 +6,7 @@ import Animal from './pages/animal'
 import EcoSystem from './pages/ecoSystem'
 import About from './pages/about'
 import Contact from './pages/contact'
+import Footer from './components/footer'
 
 const App = () => {
   return (
@@ -18,6 +19,8 @@ const App = () => {
         <Route path="/about"     element={<About />} />
         <Route path="/contact"   element={<Contact />} />
       </Routes>
+      <Footer />
+      
     </>
   )
 }
